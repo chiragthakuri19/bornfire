@@ -2,9 +2,9 @@ import { PlacementProfile, DailyPlacementPlan, PlacementTask } from '@/types/pla
 import { generateId } from '@/lib/taskUtils';
 
 export async function generateRoadmapAI(profile: PlacementProfile): Promise<DailyPlacementPlan[]> {
-  const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
+  const apiKey = import.meta.env.VITE_GROQ_API_KEY;
   if (!apiKey) {
-    throw new Error('OpenAI API key is missing');
+    throw new Error('Groq API key is missing');
   }
 
   const prompt = `
@@ -25,42 +25,44 @@ Instructions:
 3. Each day should have a title and a list of 2 to 5 actionable tasks.
 4. Total estimated minutes for tasks each day should roughly equal ${profile.dailyHours * 60} minutes.
 5. Include mock test days periodically.
-6. The output MUST be a valid JSON array of daily plan objects.
+6. The output MUST be a valid JSON object with a "roadmap" array of daily plan objects.
 
 Output format (JSON):
-[
-  {
-    "dayNumber": 1,
-    "title": "String",
-    "isMockTestDay": false,
-    "isReviewDay": false,
-    "tasks": [
-      {
-        "title": "String",
-        "category": "DSA|Aptitude|CS Core|Projects|Resume|HR Interview|Mock Tests|Communication",
-        "estimatedMinutes": Number,
-        "priority": "low|medium|high",
-        "xpReward": Number
-      }
-    ]
-  }
-]
+{
+  "roadmap": [
+    {
+      "dayNumber": 1,
+      "title": "String",
+      "isMockTestDay": false,
+      "isReviewDay": false,
+      "tasks": [
+        {
+          "title": "String",
+          "category": "DSA|Aptitude|CS Core|Projects|Resume|HR Interview|Mock Tests|Communication",
+          "estimatedMinutes": Number,
+          "priority": "low|medium|high",
+          "xpReward": Number
+        }
+      ]
+    }
+  ]
+}
 `;
 
   try {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: 'gpt-4o-mini',
+        model: 'openai/gpt-oss-120b',
         messages: [
-          { role: 'system', content: 'You are a helpful assistant that outputs only valid JSON arrays.' },
+          { role: 'system', content: 'You are a helpful assistant that outputs only a valid JSON object with a "roadmap" array.' },
           { role: 'user', content: prompt }
         ],
-        response_format: { type: "json_object" } // Using json_object might require wrapping in an object, but we'll parse. Actually, let's just ask for json array in text, or wrap it.
+        response_format: { type: "json_object" }
       })
     });
 

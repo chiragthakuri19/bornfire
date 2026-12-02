@@ -3,11 +3,12 @@ import { usePlacementContext } from '@/contexts/PlacementContext';
 import { PlacementRoadmap } from '@/components/placement/PlacementRoadmap';
 import { PlacementTodayView } from '@/components/placement/PlacementTodayView';
 import { PlacementResources } from '@/components/placement/PlacementResources';
+import { PlacementInterviewTab } from '@/components/interview/PlacementInterviewTab';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Calendar, Target, BookOpen, RefreshCw, Loader2, Trash2 } from 'lucide-react';
+import { Calendar, Target, BookOpen, RefreshCw, Loader2, Trash2, Mic } from 'lucide-react';
 
-type Tab = 'today' | 'roadmap' | 'resources';
+type Tab = 'today' | 'roadmap' | 'resources' | 'interview';
 
 export function PlacementDashboard() {
   const { planData, getCompletionPercentage, generatePlan, clearPlan } = usePlacementContext();
@@ -82,7 +83,8 @@ export function PlacementDashboard() {
         {[
           { id: 'today', label: "Today's Prep", icon: Target },
           { id: 'roadmap', label: 'Full Roadmap', icon: Calendar },
-          { id: 'resources', label: 'Resources', icon: BookOpen }
+          { id: 'resources', label: 'Resources', icon: BookOpen },
+          { id: 'interview', label: 'Interview', icon: Mic }
         ].map(t => (
           <button
             key={t.id}
@@ -105,6 +107,7 @@ export function PlacementDashboard() {
         {activeTab === 'today' && <PlacementTodayView />}
         {activeTab === 'roadmap' && <PlacementRoadmap />}
         {activeTab === 'resources' && <PlacementResources />}
+        {activeTab === 'interview' && <PlacementInterviewTab />}
       </div>
     </div>
   );

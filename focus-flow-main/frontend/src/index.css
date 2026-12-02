@@ -401,3 +401,24 @@ html {
     padding-bottom: 0;
   }
 }
+
+/* ============================================
+   INTERVIEW AI AVATAR GLOW
+   ============================================ */
+.ai-avatar-img {
+  transition: filter 0.3s ease, transform 0.3s ease;
+}
+
+.ai-avatar-img.ai-speaking-pulse {
+  animation: avatar-green-flicker 0.7s ease-in-out infinite alternate;
+  transform: scale(1.06);
+}
+
+@keyframes avatar-green-flicker {
+  from {
+    filter: drop-shadow(0 0 8px #00ffcc66) drop-shadow(0 0 16px #00ffcc44);
+  }
+  to {
+    filter: drop-shadow(0 0 22px #00ffccdd) drop-shadow(0 0 38px #00ffcc99);
+  }
+}

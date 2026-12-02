@@ -23,6 +23,8 @@ import GroupGames from "./pages/GroupGames";
 import Leaderboard from "./pages/Leaderboard";
 import Settings from "./pages/Settings";
 import PlacementPrep from "@/pages/PlacementPrep";
+import InterviewSession from "@/pages/InterviewSession";
+import InterviewReport from "@/pages/InterviewReport";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
@@ -59,6 +61,9 @@ const App = () => (
                     <Route path="/group-games" element={<GroupGames />} />
                     <Route path="/leaderboard" element={<Leaderboard />} />
                     <Route path="/placement-prep" element={<PlacementPrep />} />
+                    <Route path="/interview/:id" element={<InterviewSession />} />
+                    <Route path="/interview/report/:id" element={<InterviewReport />} />
+                    <Route path="/report/:id" element={<InterviewReport />} />
                     <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                     <Route path="*" element={<NotFound />} />
                   </Routes>
