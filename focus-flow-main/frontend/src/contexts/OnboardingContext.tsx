@@ -90,9 +90,9 @@ const ROUTE_STEPS: Record<string, OnboardingStep[]> = {
   ],
   '/group-games': [
     {
-      targetId: 'tour-create-game',
-      title: 'Focus Games',
-      content: 'Let\'s take some break and play with friend for make your mood fresh.',
+      targetId: 'tour-game-list',
+      title: 'Squad Arcade',
+      content: 'Choose a quick pass-and-play challenge. Two players take turns on the same screen, and results are saved in your local records.',
       placement: 'bottom'
     }
   ],

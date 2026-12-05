@@ -139,9 +139,9 @@ html {
   body {
     @apply bg-background text-foreground;
     font-family: 'Space Grotesk', sans-serif;
-    background-image: radial-gradient(#000 1px, transparent 1px);
+    background-image: radial-gradient(circle, rgba(0, 0, 0, 0.14) 1px, transparent 1px);
     background-size: 24px 24px;
-    background-color: #fefefe;
+    background-color: #ffffff;
     /* Prevent horizontal scroll */
     overflow-x: hidden;
     width: 100%;

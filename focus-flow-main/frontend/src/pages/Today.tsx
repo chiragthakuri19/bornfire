@@ -22,7 +22,7 @@ const Today = () => {
   return (
     <div className="space-y-4 sm:space-y-6 lg:space-y-8 animate-fade-in pb-4">
       {/* Header — mobile: compact stacked, desktop: side-by-side */}
-      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6 p-4 sm:p-6 pr-14 sm:pr-16 lg:pr-6 border-[2px] sm:border-[3px] border-black bg-white shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000]">
+      <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6 p-4 sm:p-6 pr-14 sm:pr-16 lg:pr-6 border-[2px] sm:border-[3px] border-black bg-white rounded-lg shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000]">
         {/* Settings gear — mobile only, top-right corner */}
         <Link
           to="/settings"
@@ -109,11 +109,11 @@ const Today = () => {
       <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Task list - takes 2 columns on desktop */}
         <div className="lg:col-span-2 space-y-4 sm:space-y-6">
-          <div id="tour-add-task" className="bg-white border-[2px] sm:border-[3px] border-black p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000]">
+          <div id="tour-add-task" className="bg-white border-[2px] sm:border-[3px] border-black rounded-lg p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000]">
             <AddTaskForm />
           </div>
           
-          <div className="bg-white border-[2px] sm:border-[3px] border-black p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000]">
+          <div className="bg-white border-[2px] sm:border-[3px] border-black rounded-lg p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000]">
             <TaskList 
               tasks={todayTasks} 
               isEditable={true}
@@ -124,12 +124,12 @@ const Today = () => {
 
         {/* Sidebar column — weekly progress + tips */}
         <div className="space-y-4 sm:space-y-6">
-          <div id="tour-consistency" className="bg-white border-[2px] sm:border-[3px] border-black p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000]">
+          <div id="tour-consistency" className="bg-white border-[2px] sm:border-[3px] border-black rounded-lg p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000]">
              <WeeklyChart data={weeklyProgress} />
           </div>
           
           {/* Quick tips sticker */}
-          <div className="bg-[#FF89BB] border-[2px] sm:border-[3px] border-black p-4 sm:p-6 shadow-[4px_4px_0px_0px_#000] sm:shadow-[8px_8px_0px_0px_#000] relative overflow-hidden group">
+          <div className="bg-[#FF89BB] border-[2px] sm:border-[3px] border-black rounded-lg p-4 sm:p-6 shadow-[4px_4px_0px_0px_#000] sm:shadow-[8px_8px_0px_0px_#000] relative overflow-hidden group">
             <div className="flex items-start gap-3 sm:gap-4">
               <div className="w-10 h-10 sm:w-12 sm:h-12 border-[2px] sm:border-[3px] border-black bg-white flex items-center justify-center flex-shrink-0 shadow-[2px_2px_0px_0px_#000]">
                 <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-black stroke-[3px]" />

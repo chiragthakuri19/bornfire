@@ -69,7 +69,7 @@ export function AppLayout({ children }: AppLayoutProps) {
   const isChatPage = location.pathname === '/chat';
 
   return (
-    <div className="min-h-[100dvh] bg-white flex">
+    <div className="min-h-[100dvh] bg-transparent flex">
       {/* Desktop sidebar — hidden on mobile */}
       <Sidebar isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
       

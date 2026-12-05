@@ -113,7 +113,7 @@ const ProgressPage = () => {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
-        <div className="bg-[#FFDE00] border-[2px] sm:border-[4px] border-black p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 hover:translate-x-1 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[4px_4px_0px_0px_#000] transition-all">
+      <div className="bg-[#FFDE00] border-[2px] sm:border-[4px] border-black rounded-lg p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 hover:translate-x-1 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[4px_4px_0px_0px_#000] transition-all">
           <div className="flex items-center gap-2 mb-2">
             <Clock className="w-5 h-5 stroke-[3px]" />
             <span className="text-xs font-black uppercase tracking-widest">Focus Time</span>
@@ -123,7 +123,7 @@ const ProgressPage = () => {
           </div>
         </div>
 
-        <div className="bg-[#00E5BC] border-[2px] sm:border-[4px] border-black p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 hover:translate-x-1 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[4px_4px_0px_0px_#000] transition-all">
+        <div className="bg-[#00E5BC] border-[2px] sm:border-[4px] border-black rounded-lg p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 hover:translate-x-1 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[4px_4px_0px_0px_#000] transition-all">
           <div className="flex items-center gap-2 mb-2">
             <CheckCircle2 className="w-5 h-5 stroke-[3px]" />
             <span className="text-xs font-black uppercase tracking-widest">Completed</span>
@@ -133,7 +133,7 @@ const ProgressPage = () => {
           </div>
         </div>
 
-        <div className="bg-[#FF89BB] border-[2px] sm:border-[4px] border-black p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 hover:translate-x-1 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[4px_4px_0px_0px_#000] transition-all">
+        <div className="bg-[#FF89BB] border-[2px] sm:border-[4px] border-black rounded-lg p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 hover:translate-x-1 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[4px_4px_0px_0px_#000] transition-all">
           <div className="flex items-center gap-2 mb-2">
             <Flame className="w-5 h-5 stroke-[3px]" />
             <span className="text-xs font-black uppercase tracking-widest">Streak</span>
@@ -143,7 +143,7 @@ const ProgressPage = () => {
           </div>
         </div>
 
-        <div className="bg-white border-[2px] sm:border-[4px] border-black p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 hover:translate-x-1 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[4px_4px_0px_0px_#000] transition-all">
+        <div className="bg-white border-[2px] sm:border-[4px] border-black rounded-lg p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 hover:translate-x-1 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[4px_4px_0px_0px_#000] transition-all">
           <div className="flex items-center gap-2 mb-2">
             <Trophy className="w-5 h-5 stroke-[3px]" />
             <span className="text-xs font-black uppercase tracking-widest">Best</span>
@@ -155,7 +155,7 @@ const ProgressPage = () => {
       </div>
 
       {/* Weekly Chart */}
-      <div id="tour-xp-chart" className="bg-white border-[2px] sm:border-[4px] border-black p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[8px_8px_0px_0px_#000]">
+      <div id="tour-xp-chart" className="bg-white border-[2px] sm:border-[4px] border-black rounded-lg p-4 sm:p-6 shadow-[3px_3px_0px_0px_#000] sm:shadow-[8px_8px_0px_0px_#000]">
         <h3 className="font-black text-xl uppercase tracking-tighter mb-4 flex items-center gap-2">
           <Target className="w-6 h-6 stroke-[3px]" />
           Weekly Output
@@ -164,7 +164,7 @@ const ProgressPage = () => {
       </div>
 
       {/* Badges */}
-      <div className="bg-[#00E5BC] border-[2px] sm:border-[4px] border-black p-4 sm:p-6 lg:p-8 shadow-[3px_3px_0px_0px_#000] sm:shadow-[8px_8px_0px_0px_#000] relative mt-8 sm:mt-12">
+      <div className="bg-[#00E5BC] border-[2px] sm:border-[4px] border-black rounded-lg p-4 sm:p-6 lg:p-8 shadow-[3px_3px_0px_0px_#000] sm:shadow-[8px_8px_0px_0px_#000] relative mt-8 sm:mt-12">
         <div className="absolute -top-6 left-6 bg-white border-[4px] border-black px-6 py-2 shadow-[4px_4px_0px_0px_#000] transform -rotate-2">
           <h3 className="font-black text-xl md:text-2xl uppercase tracking-tighter flex items-center gap-3">
             <Award className="w-6 h-6 sm:w-8 sm:h-8 stroke-[3px]" />

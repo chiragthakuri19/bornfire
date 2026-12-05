@@ -115,7 +115,7 @@ const Chat = () => {
   };
 
   return (
-    <div className="flex flex-col h-[100dvh] w-full bg-white animate-fade-in overflow-hidden lg:-ml-[4px]">
+    <div className="flex flex-col h-[100dvh] w-full bg-transparent animate-fade-in overflow-hidden lg:-ml-[4px]">
       {/* Container (Full Bleed Flex Flow) */}
       <div className="flex-1 border-l-0 lg:border-l-[4px] border-black flex flex-col dot-grid relative overflow-hidden">
         

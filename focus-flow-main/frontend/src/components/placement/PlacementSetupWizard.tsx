@@ -51,7 +51,7 @@ export function PlacementSetupWizard() {
   // We will handle the isGenerating overlay within the main return statement.
 
   return (
-    <div className="relative bg-white border-[3px] sm:border-[4px] border-black p-4 sm:p-8 shadow-[6px_6px_0px_0px_#000] sm:shadow-[12px_12px_0px_0px_#000]">
+    <div className="relative bg-white border-[3px] sm:border-[4px] border-black rounded-xl p-4 sm:p-8 shadow-[6px_6px_0px_0px_#000] sm:shadow-[12px_12px_0px_0px_#000]">
       {isGenerating && (
         <div className="absolute inset-0 z-50 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center p-12 border-[3px] border-black m-[-3px] sm:m-[-4px]">
           <Loader2 className="w-16 h-16 animate-spin text-black mb-6" />

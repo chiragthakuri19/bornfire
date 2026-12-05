@@ -8,7 +8,7 @@ export function PlacementRoadmap() {
   if (!planData) return null;
 
   return (
-    <div className="bg-white border-[3px] border-black p-4 sm:p-6 shadow-[6px_6px_0px_0px_#000]">
+    <div className="bg-white border-[3px] border-black rounded-lg p-4 sm:p-6 shadow-[6px_6px_0px_0px_#000]">
       <h3 className="font-black uppercase text-xl mb-6 flex items-center gap-2">
         <Target className="w-6 h-6" /> Complete Roadmap
       </h3>
@@ -31,7 +31,7 @@ export function PlacementRoadmap() {
 
               {/* Card */}
               <div className={cn(
-                "border-[3px] border-black p-4 transition-all",
+                "border-[3px] border-black rounded-md p-4 transition-all",
                 isCompleted ? "bg-gray-50 opacity-80" : "bg-white shadow-[4px_4px_0px_0px_#000]",
                 day.isMockTestDay && "border-[#FF89BB]"
               )}>

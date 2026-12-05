@@ -13,7 +13,7 @@ const Dashboard = () => {
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in pb-8">
       {/* Hero Section */}
-      <div className="relative overflow-hidden bg-[#FFDE00] border-[4px] border-black p-8 sm:p-12 shadow-[8px_8px_0px_0px_#000] lg:shadow-[12px_12px_0px_0px_#000] transition-transform hover:-translate-y-1 duration-300">
+      <div className="relative overflow-hidden bg-[#FFDE00] border-[4px] border-black rounded-xl p-8 sm:p-12 shadow-[8px_8px_0px_0px_#000] lg:shadow-[12px_12px_0px_0px_#000] transition-transform hover:-translate-y-1 duration-300">
         {/* Background decorative elements */}
         <div className="absolute top-0 right-0 p-4 opacity-30 transform rotate-12 scale-150 animate-pulse">
           <Sparkles className="w-40 h-40 text-black stroke-[1px]" />
@@ -62,7 +62,7 @@ const Dashboard = () => {
 
       {/* Quick Stats Overview */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white border-[3px] border-black p-4 sm:p-6 shadow-[4px_4px_0px_0px_#000] hover:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 transition-all flex flex-col items-center justify-center text-center">
+        <div className="bg-white border-[3px] border-black rounded-lg p-4 sm:p-6 shadow-[4px_4px_0px_0px_#000] hover:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 transition-all flex flex-col items-center justify-center text-center">
           <div className="w-14 h-14 bg-[#FF89BB] border-[3px] border-black flex items-center justify-center mb-3 shadow-[3px_3px_0px_0px_#000] transform -rotate-3">
             <Flame className="w-7 h-7 text-black stroke-[2.5px]" />
           </div>
@@ -70,7 +70,7 @@ const Dashboard = () => {
           <span className="text-[10px] sm:text-xs font-black uppercase text-gray-600 tracking-[0.15em] mt-1">Day Streak</span>
         </div>
         
-        <div className="bg-white border-[3px] border-black p-4 sm:p-6 shadow-[4px_4px_0px_0px_#000] hover:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 transition-all flex flex-col items-center justify-center text-center">
+        <div className="bg-white border-[3px] border-black rounded-lg p-4 sm:p-6 shadow-[4px_4px_0px_0px_#000] hover:shadow-[6px_6px_0px_0px_#000] hover:-translate-y-1 transition-all flex flex-col items-center justify-center text-center">
           <div className="w-14 h-14 bg-[#00E5BC] border-[3px] border-black flex items-center justify-center mb-3 shadow-[3px_3px_0px_0px_#000] transform rotate-3">
             <Target className="w-7 h-7 text-black stroke-[2.5px]" />
           </div>
@@ -78,7 +78,7 @@ const Dashboard = () => {
           <span className="text-[10px] sm:text-xs font-black uppercase text-gray-600 tracking-[0.15em] mt-1">Current Level</span>
         </div>
         
-        <div className="bg-white border-[3px] border-black p-4 sm:p-6 shadow-[4px_4px_0px_0px_#000] flex flex-col items-center justify-center text-center col-span-2 md:col-span-2 relative overflow-hidden group">
+        <div className="bg-white border-[3px] border-black rounded-lg p-4 sm:p-6 shadow-[4px_4px_0px_0px_#000] flex flex-col items-center justify-center text-center col-span-2 md:col-span-2 relative overflow-hidden group">
           <div className="absolute inset-0 bg-gradient-to-r from-[#FFDE00]/20 to-[#FF89BB]/20 transform scale-0 group-hover:scale-100 transition-transform duration-500 rounded-full blur-3xl"></div>
           <h3 className="font-black uppercase text-xl sm:text-2xl tracking-tighter mb-3 relative z-10">Current League</h3>
           <div className="flex items-center gap-4 relative z-10 bg-white border-[3px] border-black px-6 py-2 shadow-[4px_4px_0px_0px_#000]">
@@ -94,7 +94,7 @@ const Dashboard = () => {
 
       {/* Feature Navigation Cards */}
       <div className="grid md:grid-cols-3 gap-6">
-        <Link to="/week-goals" className="group block bg-[#FF89BB] border-[3px] border-black p-6 shadow-[6px_6px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] transition-all">
+        <Link to="/week-goals" className="group block bg-[#FF89BB] border-[3px] border-black rounded-lg p-6 shadow-[6px_6px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] transition-all">
           <div className="w-14 h-14 bg-white border-[3px] border-black flex items-center justify-center shadow-[3px_3px_0px_0px_#000] mb-5 transform group-hover:rotate-6 transition-transform">
             <Target className="w-7 h-7 text-black stroke-[3px]" />
           </div>
@@ -104,7 +104,7 @@ const Dashboard = () => {
           </p>
         </Link>
         
-        <Link to="/group-games" className="group block bg-[#00E5BC] border-[3px] border-black p-6 shadow-[6px_6px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] transition-all">
+        <Link to="/group-games" className="group block bg-[#00E5BC] border-[3px] border-black rounded-lg p-6 shadow-[6px_6px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] transition-all">
           <div className="w-14 h-14 bg-white border-[3px] border-black flex items-center justify-center shadow-[3px_3px_0px_0px_#000] mb-5 transform group-hover:-rotate-6 transition-transform">
             <Gamepad2 className="w-7 h-7 text-black stroke-[3px]" />
           </div>
@@ -114,7 +114,7 @@ const Dashboard = () => {
           </p>
         </Link>
         
-        <Link to="/leaderboard" className="group block bg-white border-[3px] border-black p-6 shadow-[6px_6px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] transition-all relative overflow-hidden">
+        <Link to="/leaderboard" className="group block bg-white border-[3px] border-black rounded-lg p-6 shadow-[6px_6px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_#000] transition-all relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-[#FFDE00] rounded-bl-full -z-10 group-hover:scale-150 transition-transform duration-500"></div>
           <div className="w-14 h-14 bg-[#FFDE00] border-[3px] border-black flex items-center justify-center shadow-[3px_3px_0px_0px_#000] mb-5 transform group-hover:scale-110 transition-transform">
             <Trophy className="w-7 h-7 text-black stroke-[3px]" />

@@ -1,418 +1,207 @@
-import React, { useState, useEffect } from 'react';
-import { Gamepad2, Users, Globe, Lock, Play, Plus, Loader2, ArrowLeft } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/contexts/AuthContext';
-import { useTaskContext } from '@/contexts/TaskContext';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { useCallback, useMemo, useState } from 'react';
+import { Brain, Hash, Medal, RotateCcw, Sparkles, Trophy, Zap } from 'lucide-react';
+import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { GameSession } from '@/components/group-games/GameSession';
+import { GAME_TITLES, type GameCompletion, type GameId, type GameMode, type GameRecord } from '@/components/group-games/types';
 
-interface GameRoom {
-  id: string;
-  game_type: string;
-  room_type: 'squad' | 'global';
-  created_by: string;
-  player1_id: string;
-  player2_id: string | null;
-  player1_name: string;
-  player2_name: string | null;
-  status: 'waiting' | 'playing' | 'finished' | 'locked';
-  created_at: string;
+const GAME_CATALOG: Array<{ id: GameId; description: string; instructions: string; icon: typeof Brain; color: string; art: string }> = [
+  { id: 'math-sprint', description: 'Solve five quick questions. Multiplayer uses the same question set.', instructions: '5 questions', icon: Hash, color: 'bg-[#00E5BC]', art: '/GroupGame/quick-math-art.svg' },
+  { id: 'memory-match', description: 'Find all pairs solo, or take turns and score pairs in multiplayer.', instructions: 'Find all 8 pairs', icon: Brain, color: 'bg-[#FF89BB]', art: '/GroupGame/memory-match-art.svg' },
+  { id: 'word-scramble', description: 'Unscramble five preparation-themed words and track your score.', instructions: '5 words', icon: Sparkles, color: 'bg-[#FFDE00]', art: '/GroupGame/word-scramble-art.svg' },
+  { id: 'reaction-duel', description: 'Wait for teal, then tap fast. False starts add a penalty.', instructions: '3 reaction rounds', icon: Zap, color: 'bg-[#00CCFF]', art: '/GroupGame/reaction-duel-art.svg' },
+];
+
+const EMPTY_NAMES: [string, string] = ['Player 1', 'Player 2'];
+
+function makeRecordId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function PlayerRecords({ records }: { records: GameRecord[] }) {
+  const stats = useMemo(() => {
+    const byPlayer = new Map<string, { name: string; played: number; wins: number }>();
+    records.forEach((record) => record.players.forEach((player) => {
+      const key = player.name.trim().toLowerCase();
+      if (!key) return;
+      const current = byPlayer.get(key) || { name: player.name, played: 0, wins: 0 };
+      current.played += 1;
+      if (record.winnerName?.toLowerCase() === key) current.wins += 1;
+      byPlayer.set(key, current);
+    }));
+    return [...byPlayer.values()].sort((a, b) => b.wins - a.wins || b.played - a.played).slice(0, 4);
+  }, [records]);
+
+  return (
+    <section className="rounded-xl border-[4px] border-black bg-white p-5 sm:p-7 shadow-[6px_6px_0px_0px_#000]">
+      <div className="mb-5 flex items-center justify-between gap-4 border-b-[3px] border-black pb-4">
+        <div>
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-black/50">Saved on this device</p>
+          <h2 className="text-2xl font-black uppercase tracking-tighter">Player records</h2>
+        </div>
+        <Trophy className="h-7 w-7" />
+      </div>
+
+      {records.length === 0 ? (
+        <div className="rounded-lg border-[2px] border-dashed border-black/30 bg-gray-50 p-7 text-center">
+          <Medal className="mx-auto mb-2 h-8 w-8 text-black/35" />
+          <p className="text-xs font-black uppercase tracking-widest text-black/50">No matches recorded yet</p>
+          <p className="mt-1 text-xs font-bold text-black/45">Finish a game and the results will show here.</p>
+        </div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-2">
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-black/50">Player standings</h3>
+            {stats.map((player, index) => (
+              <div key={player.name.toLowerCase()} className="flex items-center justify-between gap-3 rounded-md border-[2px] border-black p-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border-2 border-black text-xs font-black ${index === 0 ? 'bg-[#FFDE00]' : 'bg-gray-100'}`}>{index + 1}</span>
+                  <span className="truncate text-sm font-black uppercase">{player.name}</span>
+                </div>
+                <span className="shrink-0 text-xs font-black uppercase">{player.wins} W · {player.played} played</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-black/50">Recent matches</h3>
+            {records.slice(0, 5).map((record) => (
+              <div key={record.id} className="rounded-md border-[2px] border-black bg-[#F7F7F7] p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-black uppercase">{record.gameTitle} · {record.mode === 'single' ? 'Solo' : 'Multiplayer'}</span>
+                  <span className="text-[9px] font-bold uppercase text-black/45">{new Date(record.playedAt).toLocaleDateString()}</span>
+                </div>
+                <p className="mt-1 truncate text-[11px] font-bold">
+                  {record.mode === 'single' ? record.players.map((player) => `${player.name} ${player.scoreLabel}`).join(' · ') : `${record.winnerName ? `${record.winnerName} won` : 'Tie'} · ${record.players.map((player) => `${player.name} ${player.scoreLabel}`).join(' · ')}`}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
 }
 
 const GroupGames = () => {
-  const { user } = useAuth();
-  const { userProfile, friends } = useTaskContext();
-  const [filter, setFilter] = useState<'squad' | 'global'>('squad');
-  const [rooms, setRooms] = useState<GameRoom[]>([]);
-  const [activeRoom, setActiveRoom] = useState<GameRoom | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isCreating, setIsCreating] = useState(false);
+  const [selectedGame, setSelectedGame] = useState<GameId | null>(null);
+  const [setupGame, setSetupGame] = useState<GameId | null>(null);
+  const [setupMode, setSetupMode] = useState<GameMode>('multiplayer');
+  const [sessionMode, setSessionMode] = useState<GameMode>('multiplayer');
+  const [players, setPlayers] = useLocalStorage<[string, string]>('bornfire_pass_play_names_v2', EMPTY_NAMES);
+  const [records, setRecords] = useLocalStorage<GameRecord[]>('bornfire_group_game_records', []);
 
-  useEffect(() => {
-    fetchRooms();
-
-    // Cleanup stale waiting rooms (older than 5 mins) to keep the lobby clean
-    const cleanupRooms = async () => {
-      const expirationTime = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-      await supabase
-        .from('game_rooms')
-        .delete()
-        .eq('status', 'waiting')
-        .lt('created_at', expirationTime);
+  const saveRecord = useCallback((gameId: GameId, completion: GameCompletion) => {
+    const record: GameRecord = {
+      ...completion,
+      id: makeRecordId(),
+      gameId,
+      gameTitle: GAME_TITLES[gameId],
+      playedAt: new Date().toISOString(),
     };
-    cleanupRooms();
-    
-    // Subscribe to general lobby changes
-    const channel = supabase
-      .channel('game-lobbies')
-      .on('postgres_changes', { 
-        event: '*', 
-        schema: 'public', 
-        table: 'game_rooms' 
-      }, () => {
-        fetchRooms();
-      })
-      .subscribe();
+    setRecords((current) => [record, ...current].slice(0, 100));
+  }, [setRecords]);
 
-    // Fallback polling every 10s
-    const pollInterval = setInterval(fetchRooms, 10000);
+  const gamePlayers = sessionMode === 'single'
+    ? [players[0].trim() || 'Player 1']
+    : [players[0].trim() || 'Player 1', players[1].trim() || 'Player 2'];
 
-    return () => { 
-      supabase.removeChannel(channel); 
-      clearInterval(pollInterval);
-    };
-  }, [filter]);
-
-  // Separate effect to sync the specific active room's status
-  useEffect(() => {
-    if (!activeRoom?.id) return;
-
-    const channel = supabase
-      .channel(`active-room-sync-${activeRoom.id}`)
-      .on('postgres_changes', {
-        event: 'UPDATE',
-        schema: 'public',
-        table: 'game_rooms',
-        filter: `id=eq.${activeRoom.id}`
-      }, (payload) => {
-        console.log('Active room updated:', payload.new);
-        setActiveRoom(payload.new as GameRoom);
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [activeRoom?.id]);
-
-  const fetchRooms = async () => {
-    // Only set loading on first fetch
-    if (rooms.length === 0) setIsLoading(true);
-    try {
-      let query = supabase
-        .from('game_rooms')
-        .select('*')
-        .eq('room_type', filter)
-        .eq('status', 'waiting')
-        .order('created_at', { ascending: false });
-
-      const { data, error } = await query;
-      if (error) throw error;
-      setRooms(data || []);
-
-      // Synchronize active room state if we are currently in a room and waiting for a partner
-      if (activeRoom && activeRoom.status === 'waiting') {
-        const updatedActiveRoom = (data || []).find(r => r.id === activeRoom.id);
-        if (updatedActiveRoom) {
-          setActiveRoom(updatedActiveRoom);
-        } else {
-          // If the room is gone, we should probably exit
-          const { data: singleRoom } = await supabase
-            .from('game_rooms')
-            .select('*')
-            .eq('id', activeRoom.id)
-            .single();
-          if (singleRoom) setActiveRoom(singleRoom);
-        }
-      }
-    } catch (err) {
-      console.error('Error fetching rooms:', err);
-    } finally {
-      setIsLoading(false);
-    }
+  const savePlayerName = (index: number, value: string) => {
+    setPlayers((current) => {
+      const next: [string, string] = [...current];
+      next[index] = value.slice(0, 24);
+      return next;
+    });
   };
 
-  const createRoom = async () => {
-    if (!user) return;
-    setIsCreating(true);
-    try {
-      const { data, error } = await supabase
-        .from('game_rooms')
-        .insert([{
-          game_type: 'Tower Builder',
-          room_type: filter,
-          created_by: user.id,
-          player1_id: user.id,
-          player1_name: userProfile.username || 'User',
-          status: 'waiting'
-        }])
-        .select()
-        .single();
-
-      if (error) throw error;
-      setActiveRoom(data);
-    } catch (err: any) {
-      console.error('Error creating room:', err);
-      alert(`LOBBY ERROR: ${err.message || 'Database connection lost'}`);
-    } finally {
-      setIsCreating(false);
-    }
+  const beginGame = () => {
+    if (!setupGame) return;
+    setSessionMode(setupMode);
+    setSelectedGame(setupGame);
+    setSetupGame(null);
   };
-
-  const joinRoom = async (room: GameRoom) => {
-    if (!user || room.player2_id) return;
-    
-    try {
-      const { data, error } = await supabase
-        .from('game_rooms')
-        .update({
-          player2_id: user.id,
-          player2_name: userProfile.username || 'User',
-          status: 'locked'
-        })
-        .eq('id', room.id)
-        .select()
-        .single();
-
-      if (error) throw error;
-      setActiveRoom(data);
-    } catch (err: any) {
-      console.error('Error joining room:', err);
-      alert(`JOIN ERROR: ${err.message || 'Room is no longer available'}`);
-    }
-  };
-
-  const deleteRoom = async (roomId: string) => {
-    try {
-      await supabase.from('game_rooms').delete().eq('id', roomId);
-      fetchRooms();
-    } catch (err) {
-      console.error('Error deleting room:', err);
-    }
-  };
-
-  const leaveRoom = async () => {
-    if (!activeRoom) {
-      setActiveRoom(null);
-      return;
-    }
-    
-    try {
-      if (user?.id === activeRoom.player1_id) {
-        // Host is leaving - Delete the whole room to prevent abandoned rooms
-        await supabase.from('game_rooms').delete().eq('id', activeRoom.id);
-      } else if (user?.id === activeRoom.player2_id) {
-        if (activeRoom.status === 'locked' || activeRoom.status === 'finished') {
-          // Game was active/locked or finished - if one leaves, room is effectively dead
-          await supabase.from('game_rooms').delete().eq('id', activeRoom.id);
-        } else {
-          // Guest left a waiting room - just make it available again
-          await supabase.from('game_rooms')
-            .update({ player2_id: null, status: 'waiting' })
-            .eq('id', activeRoom.id);
-        }
-      }
-    } catch (err) {
-      console.error('Error cleaning up room:', err);
-    } finally {
-      setActiveRoom(null);
-      fetchRooms();
-    }
-  };
-
-  if (activeRoom) {
-    return (
-      <div className="flex flex-col h-screen bg-black overflow-hidden relative">
-        {/* Game Header */}
-        <div className="absolute top-4 left-4 z-50">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={leaveRoom}
-            className="neo-brutal-white bg-white border-black border-[3px] shadow-[4px_4px_0px_0px_#000]"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Quit Game
-          </Button>
-        </div>
-
-        {/* Game iframe */}
-        <iframe 
-          src={`/GroupGame/game1.html?room=${activeRoom.id}&p1=${activeRoom.player1_id}&p2=${activeRoom.player2_id || ''}&uid=${user?.id}&sburl=${encodeURIComponent(import.meta.env.VITE_SUPABASE_URL || '')}&sbkey=${encodeURIComponent(import.meta.env.VITE_SUPABASE_ANON_KEY || '')}`}
-          className="w-full h-full border-none"
-          title="Group Game"
-        />
-        
-        {/* Game Status Overlay (If waiting) */}
-        {activeRoom.status === 'waiting' && (
-          <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center text-white p-8 text-center z-40">
-            <Loader2 className="w-16 h-16 animate-spin mb-6 text-[#FFDE00]" />
-            <h2 className="text-4xl font-black uppercase italic tracking-tighter mb-2">Waiting for Player 2</h2>
-            <p className="text-muted-foreground font-bold uppercase tracking-widest text-sm mb-6">
-              {filter === 'squad' ? 'Ask a friend to join your squad room!' : 'Waiting for someone to join the global lobby...'}
-            </p>
-            <Button 
-              variant="outline" 
-              onClick={fetchRooms}
-              className="neo-brutal-white border-white/20 text-white hover:bg-white/10 mb-8"
-            >
-              <Loader2 className="w-4 h-4 mr-2" />
-              Refresh Status
-            </Button>
-            <div className="mt-8 p-4 border-2 border-dashed border-white/20 font-mono text-xs opacity-50">
-              ROOM ID: {activeRoom.id}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
 
   return (
-    <div className="space-y-8 animate-fade-in pb-20">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+    <div className="space-y-6 sm:space-y-8 animate-fade-in pb-20">
+      <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-[32px] sm:text-[48px] font-black uppercase italic tracking-tighter leading-none flex items-center gap-4">
-            <Gamepad2 className="w-10 h-10 lg:w-12 lg:h-12" />
-            Group Games
-          </h1>
-          <p className="text-muted-foreground mt-2 font-bold uppercase text-[12px] tracking-widest">
-            Multiplayer stress busters for you and your squad
-          </p>
+          <h1 className="text-4xl sm:text-5xl font-black uppercase italic tracking-tighter">Squad Arcade</h1>
+          <p className="mt-2 max-w-xl text-xs sm:text-sm font-bold uppercase tracking-wide text-black/60">Pick a game, choose solo or multiplayer, and build your local player records.</p>
         </div>
+      </header>
 
-        <div className="flex gap-2 bg-black/5 p-1 rounded-none border-[3px] border-black shadow-[4px_4px_0px_0px_#000]">
-          <Button
-            variant={filter === 'squad' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setFilter('squad')}
-            className={cn(
-              "h-10 px-6 font-black uppercase tracking-tighter rounded-none transition-all",
-              filter === 'squad' ? "bg-black text-white" : "text-black hover:bg-black/10"
-            )}
-          >
-            <Users className="w-4 h-4 mr-2" />
-            Squad
-          </Button>
-          <Button
-            variant={filter === 'global' ? 'default' : 'ghost'}
-            size="sm"
-            onClick={() => setFilter('global')}
-            className={cn(
-              "h-10 px-6 font-black uppercase tracking-tighter rounded-none transition-all",
-              filter === 'global' ? "bg-black text-white" : "text-black hover:bg-black/10"
-            )}
-          >
-            <Globe className="w-4 h-4 mr-2" />
-            Global
-          </Button>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="grid lg:grid-cols-3 gap-8">
-        {/* Game Info Card */}
-        <div id="tour-create-game" className="lg:col-span-1 space-y-6">
-          <div className="bg-white border-[4px] border-black shadow-[8px_8px_0px_0px_#000] overflow-hidden group">
-            <div className="h-48 border-b-[4px] border-black relative overflow-hidden group-hover:opacity-90 transition-opacity">
-              <img 
-                src="/GroupGame/game1_thumb.png" 
-                alt="Tower Builder Game Screenshot" 
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-              />
-            </div>
-            <div className="p-6">
-              <h3 className="text-2xl font-black uppercase italic tracking-tighter">Tower Builder</h3>
-              <p className="text-sm font-bold text-muted-foreground mt-2 mb-6">
-                Take turns building the tallest neo-brutalist tower. Don't be the one to let it collapse!
-              </p>
-              <Button 
-                onClick={createRoom}
-                disabled={isCreating}
-                className="w-full h-14 bg-black text-white border-[4px] border-black shadow-[4px_4px_0px_0px_#00E5BC] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all font-black uppercase tracking-widest"
-              >
-                {isCreating ? <Loader2 className="w-6 h-6 animate-spin" /> : (
-                  <>
-                    <Plus className="w-5 h-5 mr-2" />
-                    Host {filter === 'squad' ? 'Squad' : 'Global'} Room
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {/* Lobby Area */}
-        <div className="lg:col-span-2">
-          <div className="bg-white border-[4px] border-black shadow-[8px_8px_0px_0px_#000] p-6 min-h-[400px]">
-            <div className="flex items-center justify-between mb-8 border-b-[3px] border-black pb-4">
-              <h3 className="text-xl font-black uppercase italic tracking-tighter flex items-center gap-2">
-                {filter === 'squad' ? 'Friends Waiting' : 'Global Lobbies'}
-              </h3>
-              <span className="bg-[#00E5BC] px-3 py-1 border-[2px] border-black font-black text-xs">
-                {rooms.length} ACTIVE
-              </span>
-            </div>
-
-            {isLoading ? (
-              <div className="flex flex-col items-center justify-center py-20 gap-4 opacity-50">
-                <Loader2 className="w-10 h-10 animate-spin" />
-                <p className="font-black uppercase text-xs tracking-widest">Scanning Grid...</p>
+      {selectedGame ? (
+        <GameSession gameId={selectedGame} players={gamePlayers} mode={sessionMode} onSave={saveRecord} onBack={() => setSelectedGame(null)} />
+      ) : (
+        <>
+          <section id="tour-game-list">
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-black/50">Choose a challenge</p>
+                <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tighter">Four quick games</h2>
               </div>
-            ) : rooms.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center opacity-30">
-                <Gamepad2 className="w-16 h-16 mb-4" />
-                <p className="font-black uppercase text-sm tracking-widest">No active lobbies detected</p>
-                <p className="text-[10px] font-bold mt-1 uppercase">Start a room to challenge someone</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {rooms.map((room) => (
-                  <div 
-                    key={room.id}
-                    className={cn(
-                      "flex items-center justify-between p-4 border-[3px] border-black transition-all",
-                      room.status === 'locked' ? "bg-black/5 opacity-70" : "bg-white hover:translate-x-[4px] hover:shadow-[4px_0px_0px_0px_#000]"
-                    )}
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-[#FF89BB] border-[3px] border-black flex items-center justify-center font-black text-xl italic">
-                        {room.player1_name.charAt(0).toUpperCase()}
-                      </div>
+              <span className="text-[10px] font-black uppercase tracking-widest text-black/45">01 — 04</span>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {GAME_CATALOG.map((game, index) => (
+                <article key={game.id} className="group overflow-hidden rounded-xl border-[3px] border-black bg-white shadow-[5px_5px_0px_0px_#000] transition hover:-translate-y-1 hover:shadow-[7px_7px_0px_0px_#000]">
+                  <div className={`${game.color} relative flex items-center justify-between overflow-hidden border-b-[3px] border-black px-5 py-4`}>
+                    <img src={game.art} alt="" aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 h-[135%] w-[38%] -translate-y-1/2 object-contain opacity-30 mix-blend-multiply transition-all duration-300 group-hover:scale-105 group-hover:opacity-50" />
+                    <div className="relative z-10 flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-md border-[2px] border-black bg-white shadow-[2px_2px_0px_0px_#000]"><game.icon className="h-6 w-6" /></div>
                       <div>
-                        <div className="font-black uppercase text-sm">{room.player1_name}'s Room</div>
-                        <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                          {room.status === 'locked' ? 'Game in Progress' : 'Waiting for Player 2'}
-                        </div>
+                        <span className="text-[9px] font-black uppercase tracking-widest opacity-60">Game {String(index + 1).padStart(2, '0')}</span>
+                        <h3 className="text-xl font-black uppercase italic tracking-tighter">{GAME_TITLES[game.id]}</h3>
                       </div>
                     </div>
-
-                    {room.status === 'locked' ? (
-                      <div className="flex items-center gap-2 text-xs font-black uppercase opacity-50 px-4">
-                        <Lock className="w-4 h-4" />
-                        Locked
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        {user?.id === room.player1_id ? (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => deleteRoom(room.id)}
-                            className="text-red-500 hover:text-red-600 hover:bg-red-50 font-black uppercase text-[10px] h-10 border-[3px] border-red-500/20 px-4"
-                          >
-                            Delete
-                          </Button>
-                        ) : (
-                          <Button
-                            size="sm"
-                            onClick={() => joinRoom(room)}
-                            className="neo-brutal-yellow h-10 px-6 border-[3px] border-black shadow-[4px_4px_0px_0px_#000] font-black uppercase text-xs tracking-widest"
-                          >
-                            <Play className="w-4 h-4 mr-2" />
-                            Join
-                          </Button>
-                        )}
-                      </div>
-                    )}
+                    <span className="relative z-10 rounded-sm border border-black/70 bg-white/70 px-1.5 py-0.5 text-[9px] font-black uppercase">1P / 2P</span>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+                  <div className="p-5">
+                    <p className="min-h-10 text-sm font-bold text-black/70">{game.description}</p>
+                    <div className="mt-4 flex items-center justify-between gap-3">
+                      <span className="rounded-sm border border-black bg-gray-100 px-2 py-1 text-[9px] font-black uppercase tracking-widest">{game.instructions}</span>
+                      <button onClick={() => { setSetupGame(game.id); setSetupMode('multiplayer'); }} className="inline-flex min-h-11 items-center gap-2 rounded-md border-[3px] border-black bg-black px-4 text-xs font-black uppercase tracking-wider text-white shadow-[3px_3px_0px_0px_#00E5BC] transition hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none">
+                        <RotateCcw className="h-4 w-4" /> Play
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <PlayerRecords records={records} />
+          <p className="flex items-center justify-center gap-2 text-center text-[9px] font-black uppercase tracking-widest text-black/40"><Sparkles className="h-3.5 w-3.5" /> All matches run locally in this browser. Records stay on this device.</p>
+
+          {setupGame && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setSetupGame(null); }}>
+              <section role="dialog" aria-modal="true" aria-labelledby="game-setup-title" className="w-full max-w-xl rounded-xl border-[4px] border-black bg-white p-5 shadow-[8px_8px_0px_0px_#000] sm:p-7">
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-black/50">Before you play · {GAME_TITLES[setupGame]}</p>
+                <h2 id="game-setup-title" className="mt-1 text-3xl font-black uppercase tracking-tighter">Choose your mode</h2>
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                  {(['multiplayer', 'single'] as GameMode[]).map((mode) => (
+                    <button key={mode} aria-pressed={setupMode === mode} onClick={() => setSetupMode(mode)} className={`min-h-14 rounded-md border-[3px] border-black px-3 text-sm font-black uppercase shadow-[3px_3px_0px_0px_#000] ${setupMode === mode ? 'bg-[#00E5BC]' : 'bg-white'}`}>
+                      {mode === 'multiplayer' ? 'Multiplayer · 2P' : 'Single player · 1P'}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {[0, ...(setupMode === 'multiplayer' ? [1] : [])].map((index) => (
+                    <label key={index} className="block">
+                      <span className="mb-1 block text-[10px] font-black uppercase tracking-widest">Player {index + 1}</span>
+                      <input value={players[index]} onChange={(event) => savePlayerName(index, event.target.value)} maxLength={24} placeholder={`Player ${index + 1}`} className="h-12 w-full rounded-md border-[3px] border-black bg-white px-4 text-sm font-black uppercase outline-none focus:ring-2 focus:ring-[#00E5BC]" />
+                    </label>
+                  ))}
+                </div>
+                {setupMode === 'multiplayer' && <p className="mt-3 text-[10px] font-bold uppercase tracking-wide text-black/55">Same screen pass-and-play · defaults to Player 1 and Player 2</p>}
+                <div className="mt-6 flex justify-end gap-3">
+                  <button onClick={() => setSetupGame(null)} className="min-h-11 rounded-md border-[3px] border-black bg-white px-4 text-xs font-black uppercase">Cancel</button>
+                  <button onClick={beginGame} className="min-h-11 rounded-md border-[3px] border-black bg-black px-5 text-xs font-black uppercase text-white shadow-[3px_3px_0px_0px_#00E5BC]">Start game</button>
+                </div>
+              </section>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 };

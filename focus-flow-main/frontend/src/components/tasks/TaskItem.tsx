@@ -95,7 +95,7 @@ export function TaskItem({ task, isEditable }: TaskItemProps) {
     <div
       className={cn(
         /* Mobile: wrap layout, tighter padding, thinner borders */
-        "group flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-4 p-3 sm:p-5 border-[2px] sm:border-[3px] border-black transition-none",
+        "group flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-4 p-3 sm:p-5 border-[2px] sm:border-[3px] border-black rounded-lg transition-none",
         task.isTimerRunning 
           ? "bg-[#FFDE00] shadow-[4px_4px_0px_0px_#000] sm:shadow-[8px_8px_0px_0px_#000] translate-x-[-1px] sm:translate-x-[-2px] translate-y-[-1px] sm:translate-y-[-2px]" 
           : "bg-white shadow-[3px_3px_0px_0px_#000] sm:shadow-[4px_4px_0px_0px_#000]",
