@@ -5,6 +5,22 @@ Bornfire (also known as Focus Flow) is a premium, gamified personal productivity
 With features ranging from daily productivity tracking to AI-powered personalized preparation roadmaps, Bornfire is your smart companion on the journey to landing your dream job.
 
 ---
+## My Contribution — Chirag Thakuri
+
+**Role:** AI Roadmap Generator (Team Project)
+
+- Contributed to personalized AI-powered placement
+  roadmap generation.
+- Worked on day-by-day study plans based on target
+  companies, roles, preparation time, skill levels,
+  focus areas, and weak areas.
+- Focused on actionable tasks with estimated time,
+  priority levels, and XP-based details.
+
+[Live Demo](https://bornfire.vercel.app) |
+[LinkedIn](https://www.linkedin.com/in/chirag-thakuri-b8130937b/)
+
+---
 
 ## 📺 Video Tutorial
 
